@@ -37,3 +37,13 @@ class ExamplesSpec extends AnyFunSuite:
     intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 1, 0) }
     intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(Int.MaxValue, 2, 1) }
   }
+
+  test("configurable counter sleeps accept nonnegative values and reject negative values") {
+    assert(ThreadSafety.runTrial(1, safe = true, sleep = 1) == 1)
+    assert(UnsafeCounterHistogram.frequencies(1, 2, 2, sleep = 1) == Vector(0, 0, 2))
+    intercept[IllegalArgumentException] { ThreadSafety.runTrial(1, safe = true, sleep = -1) }
+    intercept[IllegalArgumentException] { UnsafeCounterHistogram.runTrial(1, 1, sleep = -1) }
+    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 1, 1, sleep = -1) }
+    intercept[IllegalArgumentException] { IOboundTasks.run(1, 1, 0, Some(-1)) }
+    intercept[IllegalArgumentException] { DiningPhilosophers.run(2, 1, -1) }
+  }

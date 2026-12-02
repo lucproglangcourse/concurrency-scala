@@ -11,14 +11,15 @@ object UnsafeCounterHistogram:
     require(result < Int.MaxValue, "workers * increments must be less than Int.MaxValue")
     result.toInt
 
-  def runTrial(workers: Int, increments: Int): Int =
+  def runTrial(workers: Int, increments: Int, sleep: Int = 0): Int =
     maximum(workers, increments)
+    require(sleep >= 0, "sleep must be nonnegative")
     var counter = 0
     val threads = (1 to workers).map { _ =>
       new Thread(() => {
         for _ <- 1 to increments do
           val previous = counter
-          Thread.sleep(0)
+          Thread.sleep(sleep.toLong)
           counter = previous + 1
       })
     }
@@ -26,12 +27,13 @@ object UnsafeCounterHistogram:
     threads.foreach(_.join())
     counter
 
-  def frequencies(workers: Int, increments: Int, trials: Int): Vector[Int] =
+  def frequencies(workers: Int, increments: Int, trials: Int, sleep: Int = 0): Vector[Int] =
     val max = maximum(workers, increments)
     require(trials > 0, "trials must be positive")
+    require(sleep >= 0, "sleep must be nonnegative")
     val counts = Array.fill(max + 1)(0)
     for _ <- 1 to trials do
-      val result = runTrial(workers, increments)
+      val result = runTrial(workers, increments, sleep)
       counts(result) += 1
     counts.toVector
 
@@ -51,9 +53,10 @@ object UnsafeCounterHistogram:
   @main def run(
       @arg(short = 'w', doc = "Number of concurrent threads per trial") workers: Int = 4,
       @arg(short = 'i', doc = "Number of increments per thread") increments: Int = 10,
-      @arg(short = 't', doc = "Number of sequential trials") trials: Int = 1000
+      @arg(short = 't', doc = "Number of sequential trials") trials: Int = 1000,
+      @arg(short = 's', doc = "Milliseconds to sleep between reading and writing the counter") sleep: Int = 0
   ): Unit =
-    val counts = frequencies(workers, increments, trials)
+    val counts = frequencies(workers, increments, trials, sleep)
     println("Result | Trials | Histogram (50 stars = 100% of trials)")
     println(renderHistogram(counts))
 

@@ -7,13 +7,16 @@ object IOboundTasks:
   @main def run(
       @arg(short = 't', doc = "Number of tasks") tasks: Int = 4,
       @arg(short = 'i', doc = "Iterations per task") iterations: Int = 10,
-      @arg(short = 'd', doc = "Sleep per iteration in milliseconds") delayMs: Int = 500
+      @arg(short = 'd', doc = "Sleep per iteration in milliseconds (overridden by --sleep)") delayMs: Int = 500,
+      @arg(short = 's', doc = "Sleep per iteration in milliseconds; overrides --delay-ms") sleep: Option[Int] = None
   ): Unit =
     require(tasks > 0 && iterations > 0 && delayMs >= 0, "tasks and iterations must be positive; delay must be nonnegative")
+    require(sleep.forall(_ >= 0), "sleep must be nonnegative")
+    val effectiveSleep = sleep.getOrElse(delayMs)
 
     def work(id: Int): Unit =
       for i <- 1 to iterations do
-        Thread.sleep(delayMs.toLong)
+        Thread.sleep(effectiveSleep.toLong)
         println(s"$i : task $id")
 
     def timed(label: String)(block: => Unit): Unit =
