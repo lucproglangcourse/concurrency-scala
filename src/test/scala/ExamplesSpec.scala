@@ -4,8 +4,8 @@ import org.scalatest.funsuite.AnyFunSuite
 
 class ExamplesSpec extends AnyFunSuite:
   test("primality handles small, negative, prime, and composite numbers") {
-    for n <- Seq(-7L, 0L, 1L, 4L, 9L, 25L) do assert(!CPUboundTasks.isPrime(n))
-    for n <- Seq(2L, 3L, 5L, 97L) do assert(CPUboundTasks.isPrime(n))
+    for n <- Seq(-7L, 0L, 1L, 4L, 9L, 25L) do assert(!CPUBoundTasks.isPrime(n))
+    for n <- Seq(2L, 3L, 5L, 97L) do assert(CPUBoundTasks.isPrime(n))
   }
 
   test("synchronized counter retains every increment") {
@@ -14,4 +14,26 @@ class ExamplesSpec extends AnyFunSuite:
 
   test("counter rejects nonpositive worker counts") {
     intercept[IllegalArgumentException] { ThreadSafety.runTrial(0, safe = true) }
+  }
+
+  test("unsafe counter histogram counts sequential trials over the complete result range") {
+    val counts = UnsafeCounterHistogram.frequencies(workers = 1, increments = 3, trials = 5)
+    assert(counts == Vector(0, 0, 0, 5))
+    val concurrent = UnsafeCounterHistogram.frequencies(workers = 4, increments = 5, trials = 20)
+    assert(concurrent.size == 21)
+    assert(concurrent.sum == 20)
+  }
+
+  test("histogram displays zero-frequency results and scales stars against all trials") {
+    val lines = UnsafeCounterHistogram.renderHistogram(Seq(0, 1, 3)).split("\n")
+    assert(lines(0).trim == "0 | 0 |")
+    assert(lines(1).endsWith("*" * 12))
+    assert(lines(2).endsWith("*" * 37))
+  }
+
+  test("unsafe counter histogram validates its inputs") {
+    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(0, 1, 1) }
+    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 0, 1) }
+    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 1, 0) }
+    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(Int.MaxValue, 2, 1) }
   }
