@@ -20,8 +20,8 @@ object ThreadSafety:
     shared
 
   @main def run(
-      @arg(doc = "Number of threads per trial") workers: Int = 4,
-      @arg(doc = "Number of trials for each variant") trials: Int = 1000
+      @arg(short = 'w', doc = "Number of threads per trial") workers: Int = 4,
+      @arg(short = 't', doc = "Number of trials for each variant") trials: Int = 1000
   ): Unit =
     require(workers > 0 && trials > 0, "workers and trials must be positive")
     for safe <- Seq(false, true) do

@@ -49,9 +49,9 @@ object UnsafeCounterHistogram:
     }.mkString("\n")
 
   @main def run(
-      @arg(doc = "Number of concurrent threads per trial") workers: Int = 4,
-      @arg(doc = "Number of increments per thread") increments: Int = 10,
-      @arg(doc = "Number of sequential trials") trials: Int = 1000
+      @arg(short = 'w', doc = "Number of concurrent threads per trial") workers: Int = 4,
+      @arg(short = 'i', doc = "Number of increments per thread") increments: Int = 10,
+      @arg(short = 't', doc = "Number of sequential trials") trials: Int = 1000
   ): Unit =
     val counts = frequencies(workers, increments, trials)
     println("Result | Trials | Histogram (50 stars = 100% of trials)")

@@ -5,9 +5,9 @@ import mainargs.{Parser, arg, main}
 /** Adapted from https://gist.github.com/klaeufer/5409800. */
 object IOboundTasks:
   @main def run(
-      @arg(doc = "Number of tasks") tasks: Int = 4,
-      @arg(doc = "Iterations per task") iterations: Int = 10,
-      @arg(doc = "Sleep per iteration in milliseconds") delayMs: Int = 500
+      @arg(short = 't', doc = "Number of tasks") tasks: Int = 4,
+      @arg(short = 'i', doc = "Iterations per task") iterations: Int = 10,
+      @arg(short = 'd', doc = "Sleep per iteration in milliseconds") delayMs: Int = 500
   ): Unit =
     require(tasks > 0 && iterations > 0 && delayMs >= 0, "tasks and iterations must be positive; delay must be nonnegative")
 

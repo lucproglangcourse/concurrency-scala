@@ -16,8 +16,8 @@ object CPUBoundTasks:
       true
 
   @main def run(
-      @arg(doc = "Number to test for primality") number: Long = 1500450271L,
-      @arg(doc = "Number of primality tests") tasks: Int = 2
+      @arg(short = 'n', doc = "Number to test for primality") number: Long = 1500450271L,
+      @arg(short = 't', doc = "Number of primality tests") tasks: Int = 2
   ): Unit =
     require(tasks > 0, "tasks must be positive")
     def work(id: Int): Unit = println(s"Task $id: $number is prime: ${isPrime(number)}")
