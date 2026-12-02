@@ -3,7 +3,7 @@ package edu.luc.cs.cs371.concurrency
 import mainargs.{Parser, arg, main}
 
 /** Adapted from https://gist.github.com/klaeufer/5409687. */
-object CPUboundTasks:
+object CPUBoundTasks:
   // Deliberately checks divisors up to n / 2 to provide a CPU-intensive task.
   def isPrime(n: Long): Boolean =
     if n == 2 then true
