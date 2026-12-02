@@ -3,7 +3,7 @@ package edu.luc.cs.cs371.concurrency
 import mainargs.{Parser, arg, main}
 
 /** Adapted from https://gist.github.com/klaeufer/5409800. */
-object IOboundTasks:
+object IOBoundTasks:
   @main def run(
       @arg(short = 't', doc = "Number of tasks") tasks: Int = 4,
       @arg(short = 'i', doc = "Iterations per task") iterations: Int = 10,
