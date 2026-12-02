@@ -4,7 +4,11 @@ import mainargs.{Parser, arg, main}
 
 /** Adapted from https://gist.github.com/klaeufer/5409867. */
 object ThreadSafety:
-  def runTrial(workers: Int, safe: Boolean, sleep: Int = 0): Int =
+  val DefaultWorkers: Int = 4
+  val DefaultTrials: Int = 1000
+  val DefaultSleep: Int = 0
+
+  def runTrial(workers: Int, safe: Boolean, sleep: Int = DefaultSleep): Int =
     require(workers > 0, "workers must be positive")
     require(sleep >= 0, "sleep must be nonnegative")
     var shared = 0
@@ -21,9 +25,9 @@ object ThreadSafety:
     shared
 
   @main def run(
-      @arg(short = 'w', doc = "Number of threads per trial") workers: Int = 4,
-      @arg(short = 't', doc = "Number of trials for each variant") trials: Int = 1000,
-      @arg(short = 's', doc = "Milliseconds to sleep between reading and writing the counter") sleep: Int = 0
+      @arg(short = 'w', doc = s"Number of threads per trial (default: $DefaultWorkers)") workers: Int = DefaultWorkers,
+      @arg(short = 't', doc = s"Number of trials for each variant (default: $DefaultTrials)") trials: Int = DefaultTrials,
+      @arg(short = 's', doc = s"Milliseconds to sleep between reading and writing the counter (default: $DefaultSleep)") sleep: Int = DefaultSleep
   ): Unit =
     require(workers > 0 && trials > 0, "workers and trials must be positive")
     require(sleep >= 0, "sleep must be nonnegative")

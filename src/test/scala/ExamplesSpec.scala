@@ -1,8 +1,61 @@
 package edu.luc.cs.cs371.concurrency
 
 import munit.FunSuite
+import mainargs.Parser
 
 class ExamplesSpec extends FunSuite:
+  private def assertHelpDefaults(help: String, defaults: (String, Any)*): Unit =
+    for (option, default) <- defaults do
+      val line = help.linesIterator.find(_.contains(s" --$option "))
+      assert(line.nonEmpty, s"Missing help for --$option in:\n$help")
+      assert(line.get.contains(s"(default: $default)"), s"Incorrect default for --$option: ${line.get}")
+
+  test("CPU-bound help displays defaults from constants") {
+    assertHelpDefaults(
+      Parser(CPUBoundTasks).helpText(totalWidth = 200),
+      "number" -> CPUBoundTasks.DefaultNumber,
+      "tasks" -> CPUBoundTasks.DefaultTasks
+    )
+  }
+
+  test("I/O-bound help displays defaults from constants including the optional override") {
+    assertHelpDefaults(
+      Parser(IOBoundTasks).helpText(totalWidth = 200),
+      "tasks" -> IOBoundTasks.DefaultTasks,
+      "iterations" -> IOBoundTasks.DefaultIterations,
+      "delay-ms" -> IOBoundTasks.DefaultDelayMs,
+      "sleep" -> IOBoundTasks.DefaultSleep
+    )
+  }
+
+  test("thread safety help displays defaults from constants") {
+    assertHelpDefaults(
+      Parser(ThreadSafety).helpText(totalWidth = 200),
+      "workers" -> ThreadSafety.DefaultWorkers,
+      "trials" -> ThreadSafety.DefaultTrials,
+      "sleep" -> ThreadSafety.DefaultSleep
+    )
+  }
+
+  test("unsafe counter histogram help displays defaults from constants") {
+    assertHelpDefaults(
+      Parser(UnsafeCounterHistogram).helpText(totalWidth = 200),
+      "workers" -> UnsafeCounterHistogram.DefaultWorkers,
+      "increments" -> UnsafeCounterHistogram.DefaultIncrements,
+      "trials" -> UnsafeCounterHistogram.DefaultTrials,
+      "sleep" -> UnsafeCounterHistogram.DefaultSleep
+    )
+  }
+
+  test("dining philosophers help displays defaults from constants without starting threads") {
+    assertHelpDefaults(
+      Parser(DiningPhilosophers).helpText(totalWidth = 200),
+      "number" -> DiningPhilosophers.DefaultNumber,
+      "delay-ms" -> DiningPhilosophers.DefaultDelayMs,
+      "sleep" -> DiningPhilosophers.DefaultSleep
+    )
+  }
+
   test("primality handles small, negative, prime, and composite numbers") {
     for n <- Seq(-7L, 0L, 1L, 4L, 9L, 25L) do assert(!CPUBoundTasks.isPrime(n))
     for n <- Seq(2L, 3L, 5L, 97L) do assert(CPUBoundTasks.isPrime(n))

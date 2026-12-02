@@ -4,6 +4,9 @@ import mainargs.{Parser, arg, main}
 
 /** Adapted from https://gist.github.com/klaeufer/5409687. */
 object CPUBoundTasks:
+  val DefaultNumber: Long = 1500450271L
+  val DefaultTasks: Int = 2
+
   // Deliberately checks divisors up to n / 2 to provide a CPU-intensive task.
   def isPrime(n: Long): Boolean =
     if n == 2 then true
@@ -16,8 +19,8 @@ object CPUBoundTasks:
       true
 
   @main def run(
-      @arg(short = 'n', doc = "Number to test for primality") number: Long = 1500450271L,
-      @arg(short = 't', doc = "Number of primality tests") tasks: Int = 2
+      @arg(short = 'n', doc = s"Number to test for primality (default: $DefaultNumber)") number: Long = DefaultNumber,
+      @arg(short = 't', doc = s"Number of primality tests (default: $DefaultTasks)") tasks: Int = DefaultTasks
   ): Unit =
     require(tasks > 0, "tasks must be positive")
     def work(id: Int): Unit = println(s"Task $id: $number is prime: ${isPrime(number)}")

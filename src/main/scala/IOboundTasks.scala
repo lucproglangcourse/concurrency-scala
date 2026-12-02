@@ -4,11 +4,16 @@ import mainargs.{Parser, arg, main}
 
 /** Adapted from https://gist.github.com/klaeufer/5409800. */
 object IOBoundTasks:
+  val DefaultTasks: Int = 4
+  val DefaultIterations: Int = 10
+  val DefaultDelayMs: Int = 500
+  val DefaultSleep: Option[Int] = None
+
   @main def run(
-      @arg(short = 't', doc = "Number of tasks") tasks: Int = 4,
-      @arg(short = 'i', doc = "Iterations per task") iterations: Int = 10,
-      @arg(short = 'd', doc = "Sleep per iteration in milliseconds (overridden by --sleep)") delayMs: Int = 500,
-      @arg(short = 's', doc = "Sleep per iteration in milliseconds; overrides --delay-ms") sleep: Option[Int] = None
+      @arg(short = 't', doc = s"Number of tasks (default: $DefaultTasks)") tasks: Int = DefaultTasks,
+      @arg(short = 'i', doc = s"Iterations per task (default: $DefaultIterations)") iterations: Int = DefaultIterations,
+      @arg(short = 'd', doc = s"Sleep per iteration in milliseconds (overridden by --sleep) (default: $DefaultDelayMs)") delayMs: Int = DefaultDelayMs,
+      @arg(short = 's', doc = s"Sleep per iteration in milliseconds; overrides --delay-ms (default: $DefaultSleep)") sleep: Option[Int] = DefaultSleep
   ): Unit =
     require(tasks > 0 && iterations > 0 && delayMs >= 0, "tasks and iterations must be positive; delay must be nonnegative")
     require(sleep.forall(_ >= 0), "sleep must be nonnegative")

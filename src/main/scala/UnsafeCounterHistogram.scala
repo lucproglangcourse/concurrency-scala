@@ -4,6 +4,11 @@ import mainargs.{Parser, arg, main}
 
 /** Repeated unsynchronized read-modify-write operations on a shared counter. */
 object UnsafeCounterHistogram:
+  val DefaultWorkers: Int = 4
+  val DefaultIncrements: Int = 10
+  val DefaultTrials: Int = 1000
+  val DefaultSleep: Int = 0
+
   private def maximum(workers: Int, increments: Int): Int =
     require(workers > 0, "workers must be positive")
     require(increments > 0, "increments must be positive")
@@ -11,7 +16,7 @@ object UnsafeCounterHistogram:
     require(result < Int.MaxValue, "workers * increments must be less than Int.MaxValue")
     result.toInt
 
-  def runTrial(workers: Int, increments: Int, sleep: Int = 0): Int =
+  def runTrial(workers: Int, increments: Int, sleep: Int = DefaultSleep): Int =
     maximum(workers, increments)
     require(sleep >= 0, "sleep must be nonnegative")
     var counter = 0
@@ -27,7 +32,7 @@ object UnsafeCounterHistogram:
     threads.foreach(_.join())
     counter
 
-  def frequencies(workers: Int, increments: Int, trials: Int, sleep: Int = 0): Vector[Int] =
+  def frequencies(workers: Int, increments: Int, trials: Int, sleep: Int = DefaultSleep): Vector[Int] =
     val max = maximum(workers, increments)
     require(trials > 0, "trials must be positive")
     require(sleep >= 0, "sleep must be nonnegative")
@@ -51,10 +56,10 @@ object UnsafeCounterHistogram:
     }.mkString("\n")
 
   @main def run(
-      @arg(short = 'w', doc = "Number of concurrent threads per trial") workers: Int = 4,
-      @arg(short = 'i', doc = "Number of increments per thread") increments: Int = 10,
-      @arg(short = 't', doc = "Number of sequential trials") trials: Int = 1000,
-      @arg(short = 's', doc = "Milliseconds to sleep between reading and writing the counter") sleep: Int = 0
+      @arg(short = 'w', doc = s"Number of concurrent threads per trial (default: $DefaultWorkers)") workers: Int = DefaultWorkers,
+      @arg(short = 'i', doc = s"Number of increments per thread (default: $DefaultIncrements)") increments: Int = DefaultIncrements,
+      @arg(short = 't', doc = s"Number of sequential trials (default: $DefaultTrials)") trials: Int = DefaultTrials,
+      @arg(short = 's', doc = s"Milliseconds to sleep between reading and writing the counter (default: $DefaultSleep)") sleep: Int = DefaultSleep
   ): Unit =
     val counts = frequencies(workers, increments, trials, sleep)
     println("Result | Trials | Histogram (50 stars = 100% of trials)")

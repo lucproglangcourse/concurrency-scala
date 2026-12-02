@@ -6,10 +6,14 @@ import mainargs.{Parser, arg, main}
 
 /** Adapted from https://gist.github.com/klaeufer/39d03158c4b766ce3c1c669f0d8ab930. */
 object DiningPhilosophers:
+  val DefaultNumber: Int = 5
+  val DefaultDelayMs: Int = 10
+  val DefaultSleep: Int = 1
+
   @main def run(
-      @arg(short = 'n', doc = "Number of philosophers") number: Int = 5,
-      @arg(short = 'd', doc = "Exclusive upper bound for thinking and eating delays in milliseconds") delayMs: Int = 10,
-      @arg(short = 's', doc = "Milliseconds to sleep after acquiring the left fork") sleep: Int = 1
+      @arg(short = 'n', doc = s"Number of philosophers (default: $DefaultNumber)") number: Int = DefaultNumber,
+      @arg(short = 'd', doc = s"Exclusive upper bound for thinking and eating delays in milliseconds (default: $DefaultDelayMs)") delayMs: Int = DefaultDelayMs,
+      @arg(short = 's', doc = s"Milliseconds to sleep after acquiring the left fork (default: $DefaultSleep)") sleep: Int = DefaultSleep
   ): Unit =
     require(number >= 2 && delayMs > 0, "number must be at least 2 and delay must be positive")
     require(sleep >= 0, "sleep must be nonnegative")
