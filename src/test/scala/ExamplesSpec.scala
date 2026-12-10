@@ -66,7 +66,7 @@ class ExamplesSpec extends FunSuite:
   }
 
   test("counter rejects nonpositive worker counts") {
-    intercept[IllegalArgumentException] { ThreadSafety.runTrial(0, safe = true) }
+    val _ = intercept[IllegalArgumentException] { ThreadSafety.runTrial(0, safe = true) }
   }
 
   test("unsafe counter histogram counts sequential trials over the complete result range") {
@@ -85,18 +85,18 @@ class ExamplesSpec extends FunSuite:
   }
 
   test("unsafe counter histogram validates its inputs") {
-    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(0, 1, 1) }
-    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 0, 1) }
-    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 1, 0) }
-    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(Int.MaxValue, 2, 1) }
+    val _ = intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(0, 1, 1) }
+    val _ = intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 0, 1) }
+    val _ = intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 1, 0) }
+    val _ = intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(Int.MaxValue, 2, 1) }
   }
 
   test("configurable counter sleeps accept nonnegative values and reject negative values") {
     assertEquals(ThreadSafety.runTrial(1, safe = true, sleep = 1), 1)
     assertEquals(UnsafeCounterHistogram.frequencies(1, 2, 2, sleep = 1), Vector(0, 0, 2))
-    intercept[IllegalArgumentException] { ThreadSafety.runTrial(1, safe = true, sleep = -1) }
-    intercept[IllegalArgumentException] { UnsafeCounterHistogram.runTrial(1, 1, sleep = -1) }
-    intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 1, 1, sleep = -1) }
-    intercept[IllegalArgumentException] { IOBoundTasks.run(1, 1, 0, Some(-1)) }
-    intercept[IllegalArgumentException] { DiningPhilosophers.run(2, 1, -1) }
+    val _ = intercept[IllegalArgumentException] { ThreadSafety.runTrial(1, safe = true, sleep = -1) }
+    val _ = intercept[IllegalArgumentException] { UnsafeCounterHistogram.runTrial(1, 1, sleep = -1) }
+    val _ = intercept[IllegalArgumentException] { UnsafeCounterHistogram.frequencies(1, 1, 1, sleep = -1) }
+    val _ = intercept[IllegalArgumentException] { IOBoundTasks.run(1, 1, 0, Some(-1)) }
+    val _ = intercept[IllegalArgumentException] { DiningPhilosophers.run(2, 1, -1) }
   }
