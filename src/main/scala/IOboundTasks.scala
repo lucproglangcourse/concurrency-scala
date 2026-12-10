@@ -36,4 +36,5 @@ object IOBoundTasks:
       threads.foreach(_.join())
     }
 
-  def main(args: Array[String]): Unit = Parser(this).runOrExit(args)
+  def main(args: Array[String]): Unit =
+    val _ = Parser(this).runOrExit(args.toIndexedSeq)

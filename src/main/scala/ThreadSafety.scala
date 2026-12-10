@@ -35,4 +35,5 @@ object ThreadSafety:
       val failures = (1 to trials).count(_ => runTrial(workers, safe, sleep) != workers)
       println(s"${if safe then "Synchronized" else "Unsynchronized"}: $failures incorrect results out of $trials")
 
-  def main(args: Array[String]): Unit = Parser(this).runOrExit(args)
+  def main(args: Array[String]): Unit =
+    val _ = Parser(this).runOrExit(args.toIndexedSeq)

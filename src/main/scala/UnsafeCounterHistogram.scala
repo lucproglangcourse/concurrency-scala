@@ -17,7 +17,7 @@ object UnsafeCounterHistogram:
     result.toInt
 
   def runTrial(workers: Int, increments: Int, sleep: Int = DefaultSleep): Int =
-    maximum(workers, increments)
+    val _ = maximum(workers, increments)
     require(sleep >= 0, "sleep must be nonnegative")
     var counter = 0
     val threads = (1 to workers).map { _ =>
