@@ -11,10 +11,8 @@ scalacOptions ++= Seq(
   "-Wvalue-discard",
   "-Wnonunit-statement",
   "-Yexplicit-nulls",
-  "-Wsafe-init",
-  "-Werror",
-  "-Wconf:id=E175:cat=unused:warning"
-)
+  "-Wsafe-init"
+) ++ Option.when(sys.env.contains("CI"))("-Werror")
 
 libraryDependencies ++= Seq(
   "com.lihaoyi"   %% "mainargs" % "0.7.8",
