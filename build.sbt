@@ -12,7 +12,8 @@ scalacOptions ++= Seq(
   "-Wnonunit-statement",
   "-Yexplicit-nulls",
   "-Wsafe-init",
-  "-Werror"
+  "-Werror",
+  "-Wconf:id=E175:cat=unused:warning"
 )
 
 libraryDependencies ++= Seq(

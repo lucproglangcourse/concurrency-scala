@@ -1,6 +1,6 @@
 package edu.luc.cs.cs371.concurrency
 
-import mainargs.{Parser, arg, main}
+import mainargs.{arg, main, Parser}
 
 /** Adapted from https://gist.github.com/klaeufer/5409687. */
 object CPUBoundTasks:
@@ -19,8 +19,12 @@ object CPUBoundTasks:
       true
 
   @main def run(
-      @arg(short = 'n', doc = s"Number to test for primality (default: $DefaultNumber)") number: Long = DefaultNumber,
-      @arg(short = 't', doc = s"Number of primality tests (default: $DefaultTasks)") tasks: Int = DefaultTasks
+      @arg(
+        short = 'n',
+        doc = s"Number to test for primality (default: $DefaultNumber)"
+      ) number: Long = DefaultNumber,
+      @arg(short = 't', doc = s"Number of primality tests (default: $DefaultTasks)") tasks: Int =
+        DefaultTasks
   ): Unit =
     require(tasks > 0, "tasks must be positive")
     def work(id: Int): Unit = println(s"Task $id: $number is prime: ${isPrime(number)}")
@@ -29,12 +33,12 @@ object CPUBoundTasks:
       block
       println(s"$label: ${(System.nanoTime() - start) / 1000000} ms")
 
-    timed("Sequential") { (1 to tasks).foreach(work) }
-    timed("Concurrent") {
+    timed("Sequential"):
+      (1 to tasks).foreach(work)
+    timed("Concurrent"):
       val threads = (1 to tasks).map(id => new Thread(() => work(id)))
       threads.foreach(_.start())
       threads.foreach(_.join())
-    }
 
   def main(args: Array[String]): Unit =
-    val _ = Parser(this).runOrExit(args.toIndexedSeq)
+    Parser(this).runOrExit(args.toIndexedSeq): Unit

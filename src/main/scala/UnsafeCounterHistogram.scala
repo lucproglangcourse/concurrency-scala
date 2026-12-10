@@ -1,6 +1,6 @@
 package edu.luc.cs.cs371.concurrency
 
-import mainargs.{Parser, arg, main}
+import mainargs.{arg, main, Parser}
 
 /** Repeated unsynchronized read-modify-write operations on a shared counter. */
 object UnsafeCounterHistogram:
@@ -20,19 +20,23 @@ object UnsafeCounterHistogram:
     val _ = maximum(workers, increments)
     require(sleep >= 0, "sleep must be nonnegative")
     var counter = 0
-    val threads = (1 to workers).map { _ =>
-      new Thread(() => {
+    val threads = (1 to workers).map: _ =>
+      new Thread(() =>
         for _ <- 1 to increments do
           val previous = counter
           Thread.sleep(sleep.toLong)
           counter = previous + 1
-      })
-    }
+      )
     threads.foreach(_.start())
     threads.foreach(_.join())
     counter
 
-  def frequencies(workers: Int, increments: Int, trials: Int, sleep: Int = DefaultSleep): Vector[Int] =
+  def frequencies(
+      workers: Int,
+      increments: Int,
+      trials: Int,
+      sleep: Int = DefaultSleep
+  ): Vector[Int] =
     val max = maximum(workers, increments)
     require(trials > 0, "trials must be positive")
     require(sleep >= 0, "sleep must be nonnegative")
@@ -48,22 +52,35 @@ object UnsafeCounterHistogram:
     require(total > 0, "at least one trial is required")
     val resultWidth = (counts.size - 1).toString.length
     val countWidth = counts.max.toString.length
-    counts.zipWithIndex.map { (count, result) =>
+    val lines = counts.zipWithIndex.map: (count, result) =>
       val stars = (count.toLong * 50 / total).toInt
       val resultLabel = result.toString.reverse.padTo(resultWidth, ' ').reverse
       val countLabel = count.toString.reverse.padTo(countWidth, ' ').reverse
       s"$resultLabel | $countLabel | ${"*" * stars}"
-    }.mkString("\n")
+    lines.mkString("\n")
 
   @main def run(
-      @arg(short = 'w', doc = s"Number of concurrent threads per trial (default: $DefaultWorkers)") workers: Int = DefaultWorkers,
-      @arg(short = 'i', doc = s"Number of increments per thread (default: $DefaultIncrements)") increments: Int = DefaultIncrements,
-      @arg(short = 't', doc = s"Number of sequential trials (default: $DefaultTrials)") trials: Int = DefaultTrials,
-      @arg(short = 's', doc = s"Milliseconds to sleep between reading and writing the counter (default: $DefaultSleep)") sleep: Int = DefaultSleep
+      @arg(
+        short = 'w',
+        doc = s"Number of concurrent threads per trial (default: $DefaultWorkers)"
+      ) workers: Int = DefaultWorkers,
+      @arg(
+        short = 'i',
+        doc = s"Number of increments per thread (default: $DefaultIncrements)"
+      ) increments: Int = DefaultIncrements,
+      @arg(
+        short = 't',
+        doc = s"Number of sequential trials (default: $DefaultTrials)"
+      ) trials: Int = DefaultTrials,
+      @arg(
+        short = 's',
+        doc =
+          s"Milliseconds to sleep between reading and writing the counter (default: $DefaultSleep)"
+      ) sleep: Int = DefaultSleep
   ): Unit =
     val counts = frequencies(workers, increments, trials, sleep)
     println("Result | Trials | Histogram (50 stars = 100% of trials)")
     println(renderHistogram(counts))
 
   def main(args: Array[String]): Unit =
-    val _ = Parser(this).runOrExit(args.toIndexedSeq)
+    Parser(this).runOrExit(args.toIndexedSeq): Unit
